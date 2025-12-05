@@ -8,8 +8,10 @@
 import Foundation
 
 extension Date {
+    
+    private static let calendar = Calendar.current
+    
     var isToday: Bool {
-        let calendar = Calendar.current
-        return calendar.startOfDay(for: self) == calendar.startOfDay(for: Date())
+        return Self.calendar.isDateInToday(self)
     }
 }

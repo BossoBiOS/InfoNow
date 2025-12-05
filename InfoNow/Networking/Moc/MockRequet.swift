@@ -57,7 +57,7 @@ struct MockRequet: APIMiddleware {
         
             switch scenario {
             case .success:
-                if route == APIOperations.everything.self {
+                if route == APIOperations.Everything.self {
                     let mockResponse = JsonLoader().loadJSON("mockedFetchResponce", as: Articles.self)
                     
                     let data = try JSONEncoder().encode(mockResponse)
@@ -68,7 +68,7 @@ struct MockRequet: APIMiddleware {
                         headerFields: nil
                     )!
                     return (response, data)
-                } else if route == APIOperations.search.self {
+                } else if route == APIOperations.Search.self {
                     let mockResponse = JsonLoader().loadJSON("mockedSearchFetchResponce", as: Articles.self)
                     
                     let data = try JSONEncoder().encode(mockResponse)

@@ -80,7 +80,7 @@ enum APIOperations: Sendable {
     }
     
     
-    enum everything: Route, Operations {
+    enum Everything: Route, Operations {
         
         static var methode = APIMethods.get
         
@@ -98,7 +98,7 @@ enum APIOperations: Sendable {
         
     }
     
-    enum search: Route, Operations {
+    enum Search: Route, Operations {
       
         static var domain: AvailableDomaine = .search
         
@@ -115,7 +115,7 @@ enum APIOperations: Sendable {
         }
     }
     
-    enum top: Route, Operations {
+    enum Top: Route, Operations {
       
         static var domain: AvailableDomaine = .topHeadLine
         
@@ -132,7 +132,7 @@ enum APIOperations: Sendable {
         }
     }
     
-    enum imageFetch: Route, Operations {
+    enum ImageFetch: Route, Operations {
         static var domain: AvailableDomaine = .image
         
         static var methode: APIMethods = .get

@@ -12,8 +12,6 @@ struct NewsDetail: View {
     @Environment(\.openURL) private var openURL
     @Environment(NewsListViewModel.self) var viewModel
 
-    @Binding var isOpen: Bool
-
     @State private var showWebView: Bool = false
 
     var body: some View {
@@ -28,7 +26,7 @@ struct NewsDetail: View {
                             showWebView = false
                         }
                     } else {
-                        isOpen = false
+                        viewModel.closeArticle()
                     }
                 } label: {
                     Image(systemName: "arrow.backward.to.line.circle")
@@ -58,13 +56,15 @@ struct NewsDetail: View {
             .padding(.horizontal)
 
             Divider()
-
-            ZStack {
-                ScrollView {
-                    self.detailView(article: viewModel.selectedArticle!)
-                }
-                if showWebView {
-                    WebView(url: URL(string: viewModel.selectedArticle!.url!)!, showWebView: $showWebView)
+            
+            if let selectedArticle = viewModel.selectedArticle {
+                ZStack {
+                    ScrollView {
+                        self.detailView(article: selectedArticle)
+                    }
+                    if showWebView {
+                        WebView(url: URL(string: selectedArticle.url!)!, showWebView: $showWebView)
+                    }
                 }
             }
         }
@@ -149,7 +149,7 @@ extension NewsDetail {
 }
 
 #Preview {
-    @Previewable @State var isOpen: Bool = true
-    NewsDetail(isOpen: $isOpen)
+//    @Previewable @State var isOpen: Bool = true
+    NewsDetail()
         .environment(NewsListViewModel())
 }

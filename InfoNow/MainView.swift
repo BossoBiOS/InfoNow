@@ -15,7 +15,6 @@ struct MainView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     
-    @State private var openDetailView: Bool = false
     @State private var openSearchView: Bool = false
     
     var body: some View {
@@ -31,13 +30,13 @@ struct MainView: View {
                 if UIDevice().isIpad {
                     // IPAD SCREEN
                     if horizontalSizeClass == .regular {
-                        NewsListIpad()
+                        NewsListIpadView()
                     } else {
-                        NewsList()
+                        NewsListIphoneView()
                     }
                 } else {
                     // IPHONE SCREEN
-                    NewsList()
+                    NewsListIphoneView()
                 }
 
             case .empty:
@@ -48,17 +47,12 @@ struct MainView: View {
         }
         .contentShape(Rectangle())
         .environment(viewModel)
-        .onChange(of: viewModel.selectedArticle) { oldValue, newValue in
-            if newValue != nil {
-                self.openDetailView = true
-            }
-        }
         .refreshable {
             // Pull to refrech
             viewModel.loadNews(type: viewModel.currentLoadNewsType)
         }
-        .fullScreenCover(isPresented: $openDetailView) {
-            NewsDetail(isOpen: $openDetailView)
+        .fullScreenCover(item: $viewModel.selectedArticle) { _ in
+            NewsDetail()
                 .environment(viewModel)
         }
         .onAppear(perform: {

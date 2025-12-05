@@ -8,39 +8,46 @@
 import Foundation
 
 extension String {
+    
+    private static let isoFormatter: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.timeZone = TimeZone(identifier: "FR")
+        return f
+    }()
+    
+    private static let displayFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateStyle = .medium
+        f.timeStyle = .short
+        f.locale = .current
+        return f
+    }()
+    
     var timeFormater: String {
-        let isoDateFormater = ISO8601DateFormatter()
-        isoDateFormater.timeZone = TimeZone(identifier: "FR")
-        if let date = isoDateFormater.date(from: self) {
-            if date.isToday {
-                
-                let duration = abs(date.timeIntervalSinceNow)
-                
-                let hours = duration / 3600
-                let minutes = duration / 60
-                
-                var preFix: String!
-                var stringDuration: String!
-                if hours > 1 {
-                    preFix = NSLocalizedString("TX_0004", comment: "heurs")
-                    stringDuration = String(format: "%.0f", hours)
-                } else {
-                    preFix = NSLocalizedString("TX_0003", comment: "minutes")
-                    stringDuration = String(format: "%.0f", minutes)
-                }
-                
-                return String.localizedStringWithFormat(NSLocalizedString("TX_0002", comment: "Il y a .. minutes/heurs"), stringDuration, preFix)
-            } else {
-                let displayFormatter = DateFormatter()
-                displayFormatter.dateStyle = .medium
-                displayFormatter.timeStyle = .short
-                displayFormatter.locale = .current
-                
-                let formatted = displayFormatter.string(from: date)
-                return formatted
-            }
-        } else {
+        
+        guard let date = Self.isoFormatter.date(from: self) else {
             return ""
         }
+        
+        if date.isToday {
+            
+            let duration = abs(date.timeIntervalSinceNow)
+            
+            let hours = duration / 3600
+            let minutes = duration / 60
+            
+            let isHour = hours >= 1
+            let prefixKey = isHour ? "TX_0004" : "TX_0003"
+            let prefix = NSLocalizedString(prefixKey, comment: "")
+            let value = String(format: "%.0f", isHour ? hours : minutes)
+            
+            return String.localizedStringWithFormat(
+                NSLocalizedString("TX_0002", comment: ""),
+                value,
+                prefix
+            )
+        }
+        
+        return Self.displayFormatter.string(from: date)
     }
 }

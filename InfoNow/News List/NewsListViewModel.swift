@@ -29,6 +29,9 @@ class NewsListViewModel: ViewModelProtocol {
         self.newsList.count
     }
     
+    // MARK: - Load Data from networking
+    
+    /// Loads a remote image using the networking service.
     public func loadImage(url: String) async throws -> (UIImage?, Error?) {
         do {
             let (image, error) = try await networking.fetchImage(imageURL: url)
@@ -38,7 +41,51 @@ class NewsListViewModel: ViewModelProtocol {
         }
     }
 
+    /// Loads news based on the selected category.
     public func loadNews(type: LoadNewsTipe = .all) {
+        
+        self.prepareBeforLoading(type: type)
+        
+        Task {
+            do {
+                // Perform network request based on the selected type
+                let data: Articles? = switch type {
+                case .top:
+                    try await self.networking.fetchTopNews()
+                case .all:
+                    try await self.networking.fetchAllNews()
+                case .search:
+                    try await self.networking.fetchNewsWithSearch(scope: self.searchSope)
+                }
+                
+                self.newsList = data?.articles ?? []
+                // Handle the view state according to the result
+                guard self.totalArticles > 0 else {self.newsListViewState = .empty; return}
+                self.newsListViewState = .loaded
+                
+            } catch {
+                self.newsList.removeAll()
+                self.newsListViewState = .error
+            }
+        }
+    }
+    
+    // MARK: - User interaction
+    
+    /// Sets the selected article to show detail.
+    public func selectArticle(article: Article) {
+        self.selectedArticle = article
+    }
+    
+    /// Clears the selected article, allowing the detail view to close.
+    public func closeArticle() {
+        self.selectedArticle = nil
+    }
+    
+    // MARK: - Private Helpers
+
+    /// Prepares the state before starting a network load.
+    private func prepareBeforLoading(type: LoadNewsTipe = .all) {
         // Save current network type to allow future pull-to-refresh
         self.currentLoadNewsType = type
         
@@ -54,45 +101,14 @@ class NewsListViewModel: ViewModelProtocol {
         if self.totalArticles > 0 {
             self.newsListViewState = .loading
         }
-        
-        Task {
-            do {
-                let data: Articles?
-                // Perform network request based on the selected type
-                switch type {
-                case .top:
-                    data = try await self.networking.fetchTopNews()
-                case .all:
-                    data = try await self.networking.fetchAllNews()
-                case .search:
-                    data = try await self.networking.fetchNewsWithSearch(scope: self.searchSope)
-                }
-
-                DispatchQueue.main.async {
-                    self.newsList = data?.articles ?? []
-                    // Handle the view state according to the result
-                    guard self.totalArticles > 0 else {self.newsListViewState = .empty; return}
-                    self.newsListViewState = .loaded
-                }
-            } catch {
-                DispatchQueue.main.async {
-                    self.newsList.removeAll()
-                    self.newsListViewState = .error
-                }
-            }
-        }
-    }
-    
-    public func selectArticle(article: Article) {
-        self.selectedArticle = article
     }
     
 }
-
 
 enum NewsListViewState {
     case loading, loaded, empty, error
 }
+
 enum LoadNewsTipe {
     case top, all, search
 }

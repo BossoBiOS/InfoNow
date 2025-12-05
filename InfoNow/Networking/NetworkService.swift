@@ -17,6 +17,7 @@ class NetworkService {
     
     private var imageCache: URLCache = URLCache(memoryCapacity: 1024*1024*100, diskCapacity: 1024*1024*100) // 100 Mo
     
+    /// Networking — retrieves image data from a network request or from the cache when available
     public func fetchImage(imageURL: String) async throws -> (UIImage?, Error?) {
         
         let client = UniversalApiClient(
@@ -29,7 +30,7 @@ class NetworkService {
         var errorT: Error? = nil
         
         // Configure request rout
-        let operation = APIOperations.imageFetch.self
+        let operation = APIOperations.ImageFetch.self
         
         do {
             response = try await client.send(
@@ -64,7 +65,7 @@ class NetworkService {
         let response: Articles?
         
         // Configure request rout
-        let operation = APIOperations.everything.self
+        let operation = APIOperations.Everything.self
         
         do {
             response = try await client.send(
@@ -96,7 +97,7 @@ class NetworkService {
         let response: Articles?
         
         // Configure request rout
-        let operation = APIOperations.top.self
+        let operation = APIOperations.Top.self
         
         do {
             response = try await client.send(
@@ -128,7 +129,7 @@ class NetworkService {
         let response: Articles?
         
         // Configure request rout
-        let operation = APIOperations.search.self
+        let operation = APIOperations.Search.self
         
         do {
             response = try await client.send(

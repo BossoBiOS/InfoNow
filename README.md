@@ -38,12 +38,14 @@ Elle a été conçue dans le cadre d’un test technique afin de démontrer une 
   - la **description**
   - un **lien** vers l’article complet (ouverture dans l’application ou Safari)
   - la **WebView** pour permettre à l’utilisateur de consulter l’article complet directement dans l’application, sans avoir à ouvrir Safari
+  - `NEW MAJ 03/02/2026` Ajout du **bookmark** permettant à l’utilisateur d’enregistrer un article dans les favoris, accessibles via le menu -> « Favoris »
 
   ***NB: Branch feat/paged_detailView***
   - Ajout d’une vue paginée dans le détail des actualités afin de permettre aux utilisateurs de naviguer entre les articles en balayant vers la gauche ou la droite, sans avoir à revenir à la liste des actualités
 
 **Actualisation des données :**  
-  Un rafraîchissement par action *pull-to-refresh* permet de récupérer les dernières publications.
+- `NEW MAJ 03/02/2026` : Mise en place d’une sauvegarde dans un fichier JSON en cache de la dernière requête réseau (hors recherche), afin d’éviter des relances réseau répétitives
+- Un rafraîchissement par action *pull-to-refresh* permet de récupérer les dernières publications.
 
 - **Testabilité :**  
   - Un menu **Mock** est mis en place via `#if DEBUG` pour faciliter les tests manuels et automatisés.
@@ -71,6 +73,16 @@ L’application suit une architecture **MVVM**, garantissant :
 - Apres mis à jour commit avec 21d4d4b: Fonctionnalité visant à **charger les images de manière asynchrone et à les stocker dans un cache dédié**, afin d’éviter les requêtes réseau répétitives et d’accélérer le rendu de l’interface utilisateur.
 
 **Malgré la simplicité apparente de l’interface, des choix techniques stratégiques ont été faits pour optimiser la performance, la lisibilité du code et la gestion des cycles de vie des vues SwiftUI. 
+
+### Core Data `NEW MAJ 03/02/2026`
+
+- Mise en place de la sauvegarde des articles via Core Data
+- Architecture avec un pont DAO garantissant que l’utilisateur ne manipule jamais directement les objets Core Data, mais uniquement des objets copies (les mêmes utilisés pour décoder les articles des requêtes réseau).  
+  Cela évite les problèmes de réentrance des données, les accès concurrents et les plantages potentiels.  
+  L’objet manipulé par l’utilisateur contient uniquement une référence Core Data ID pour déclencher les opérations.
+  PS: L’ID des articles est leur titre, considéré comme suffisamment unique pour notre usage.
+
+> Évolution possible, non implémentée mais prérequis mis en place : permettre à l’utilisateur d’ajouter des commentaires aux articles sauvegardés hors ligne
 
 ### Communication avec l’API REST
 
@@ -100,3 +112,5 @@ L’application suit une architecture **MVVM**, garantissant :
 ###**NB** : La réalisation de ce projet a pris environ 10 heures.
 
 ###**NB2** : La réécriture du code afin de prendre en charge le cache pour le chargement des URLs d’images a pris environ 1 heure supplémentaire
+
+###**NB3** : Implémentation de Core Data + DAO bridge, intégration UI et mise à jour des tests + mis en place cache Json (~5h)

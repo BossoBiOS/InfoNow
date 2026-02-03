@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import UIKit
+internal import UIKit
 import SwiftUI
 
 struct RotationEffect: ViewModifier {

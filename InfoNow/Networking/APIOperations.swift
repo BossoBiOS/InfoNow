@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import UIKit
+internal import UIKit
 
 fileprivate let apiKey = "0d2bc1697a614fd9a046a4dc1183df12"
 

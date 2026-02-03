@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import UIKit
+internal import UIKit
 
 extension UIDevice {
     var isIpad: Bool {

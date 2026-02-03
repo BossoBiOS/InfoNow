@@ -6,6 +6,7 @@
 //
 
 import XCTest
+import SwiftUI
 
 
 final class InfoNowUITests: XCTestCase {
@@ -66,6 +67,7 @@ final class InfoNowUITests: XCTestCase {
         let title_00 = "Toute l’actualité en français"
         let title_01 = "Titres à la une"
         let title_02 = "Rechercher"
+        let title_03 = "Favoris"
         
         // 00 Verify that title and news count text views are present
         XCTAssertTrue(titleText.waitForExistence(timeout: 1), "Main View title text view wasn't found")
@@ -80,16 +82,19 @@ final class InfoNowUITests: XCTestCase {
         let menuButtonItem_00 = app.buttons["menu_item_00"]
         let menuButtonItem_01 = app.buttons["menu_item_01"]
         let menuButtonItem_02 = app.buttons["menu_item_02"]
+        let menuButtonItem_03 = app.buttons["menu_item_03"]
         
         // Verify that all menu buttons are present
         XCTAssertTrue(menuButtonItem_00.waitForExistence(timeout: 1), "Main View menu item '00' wasn't found")
         XCTAssertTrue(menuButtonItem_01.exists, "Main View menu item '01' wasn't found")
         XCTAssertTrue(menuButtonItem_02.exists, "Main View menu item '02' wasn't found")
+        XCTAssertTrue(menuButtonItem_03.exists, "Main View menu item '03' wasn't found")
         
         // Verify that menu buttons display the correct titles
         XCTAssertTrue(app.buttons[title_00].exists, "Main View button '\(title_00)' wasn't found")
         XCTAssertTrue(app.buttons[title_01].exists, "Main View button '\(title_01)' wasn't found")
         XCTAssertTrue(app.buttons[title_02].exists, "Main View button '\(title_02)' wasn't found")
+        XCTAssertTrue(app.buttons[title_03].exists, "Main View button '\(title_03)' wasn't found")
         
         // 02 Verify that main view title updates to 'Titres à la une' after selecting the corresponding menu item
         menuButtonItem_01.tap()
@@ -171,8 +176,13 @@ final class InfoNowUITests: XCTestCase {
         
         let urlLinkButton = app.buttons["urlLink_button"]
         
+        let bookmarkButton = app.buttons["bookmark_button"]
+        
         // Verify that the external URL link button is visible
         XCTAssertTrue(urlLinkButton.exists, "Detail View 'URL link' button wasn't found")
+        
+        // Verify bookmark button is visible
+        XCTAssertTrue(bookmarkButton.exists, "Detail View 'bookmark button' button wasn't found")
         
         urlLinkButton.tap()
         // Navigate to NewsDetailView in your app if needed
@@ -183,6 +193,60 @@ final class InfoNowUITests: XCTestCase {
         
         closeButton.tap()
         XCTAssertFalse(openInSafaryButton.exists, "openInSafary Button was found")
+    }
+    
+    func test_004_save_in_core_data() throws {
+        
+        app.launchArguments.append("UI_TEST_RESET_CORE_DATA")
+        
+        self.openMockMenuAndSelect(moc: .succes)
+        
+        let firstNewsCell = app.staticTexts["Lola Young porte plainte contre le producteur de son tube « Messy »"].firstMatch
+        
+        // Verify that the first news cell is visible
+        XCTAssertTrue(firstNewsCell.waitForExistence(timeout: 1), "Main View first news cell wasn't found")
+        firstNewsCell.tap()
+        
+        let bookmarkButton = app.buttons["bookmark_button"]
+        XCTAssertTrue(bookmarkButton.waitForExistence(timeout: 1), "Detail View 'bookmark button' wasn't found")
+        
+        // Perform save
+        bookmarkButton.tap()
+        
+       
+        // Close the view, terminate the app, relaunch it, go to "Favoris",
+        // find the first occurrence of the required text, open it,
+        // tap the bookmark button, close the view, and verify the deletion
+        app.terminate()
+    
+        // Remouve argument forcing core data been receted befor lounch app
+        app.launchArguments.removeAll()
+        
+        app.launch()
+        
+        let mainMenuButton = app.buttons["button_menu"]
+        
+        XCTAssertTrue(mainMenuButton.waitForExistence(timeout: 1), "Main View menu button wasn't found")
+        
+        mainMenuButton.tap()
+        
+        let favoritBtn = app.buttons["menu_item_03"]
+        
+        XCTAssertTrue(favoritBtn.waitForExistence(timeout: 1), "Main View menu item 'favoritBtn' wasn't found")
+        
+        favoritBtn.tap()
+        
+        XCTAssertTrue(firstNewsCell.waitForExistence(timeout: 1), "Main View first news cell wasn't found")
+        firstNewsCell.tap()
+        
+        XCTAssertTrue(bookmarkButton.waitForExistence(timeout: 1), "Detail View 'bookmark button' wasn't found")
+        bookmarkButton.tap()
+        
+        let closeButton = app.buttons["close_button"]
+        
+        closeButton.tap()
+        
+        XCTAssertFalse(firstNewsCell.waitForExistence(timeout: 1), "Main View first news cell was found but shulden't")
     }
 
 }

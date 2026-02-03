@@ -49,16 +49,18 @@ struct MainView: View {
         .environment(viewModel)
         .refreshable {
             // Pull to refrech
-            viewModel.loadNews(type: viewModel.currentLoadNewsType)
+            viewModel.loadNews(type: viewModel.currentLoadNewsType, forceReload: true)
         }
         .fullScreenCover(item: $viewModel.selectedArticle) { _ in
             NewsDetail()
                 .environment(viewModel)
         }
         .onAppear(perform: {
-            viewModel.loadNews()
+            viewModel.loadNews(forceReload: true)
         })
-        .mocMenu(mocEscapeAction: {viewModel.loadNews()})
+        .mocMenu(mocEscapeAction: {
+            viewModel.loadNews(forceReload: true)
+        })
     }
 }
 
@@ -71,7 +73,7 @@ extension MainView {
                     .font(.title)
                     .multilineTextAlignment(.center)
                 Button {
-                    viewModel.loadNews(type: viewModel.currentLoadNewsType)
+                    viewModel.loadNews(type: viewModel.currentLoadNewsType, forceReload: true)
                 } label: {
                     Text("TX_0012")
                         .padding()
@@ -114,21 +116,35 @@ extension MainView {
                         viewModel.loadNews()
                     } label: {
                         Text("TX_0008")
+                        Image("fr_flag")
                     }
                     .accessibilityIdentifier("menu_item_00")
+                    
                     Button {
                         openSearchView = false
                         viewModel.loadNews(type: .top)
                     } label: {
                         Text("TX_0013").bold()
+                        Image(systemName: "globe.badge.clock")
                     }
                     .accessibilityIdentifier("menu_item_01")
+                    
                     Button {
                         openSearchView = true
                     } label: {
                         Text("TX_0015").bold()
+                        Image(systemName: "magnifyingglass")
                     }
                     .accessibilityIdentifier("menu_item_02")
+                    
+                    Button {
+                        openSearchView = false
+                        viewModel.loadNews(type: .offLineSaved)
+                    } label: {
+                        Text("TX_0017").bold()
+                        Image(systemName: "bookmark")
+                    }
+                    .accessibilityIdentifier("menu_item_03")
                 }
             } label: {
                 Image(systemName: "filemenu.and.selection").padding(10).background(Circle().foregroundStyle(Color.blue.opacity(0.1)))

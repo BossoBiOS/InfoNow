@@ -6,7 +6,8 @@
 //
 
 import Foundation
-import UIKit
+internal import UIKit
+import CoreData
 
 struct Articles: Codable {
     let status: String
@@ -17,7 +18,7 @@ struct Articles: Codable {
 
 struct Article: Codable, Identifiable, Equatable {
     static func == (lhs: Article, rhs: Article) -> Bool {
-        lhs.id == lhs.id
+        lhs.id == rhs.id
     }
     
     var id: String {title ?? UUID().uuidString}
@@ -30,9 +31,24 @@ struct Article: Codable, Identifiable, Equatable {
     let urlToImage: String?
     let publishedAt: String?
     let content: String?
+    
+    // No codable
+    var comments: [Comment] = []
+    
+    enum CodingKeys: String, CodingKey {
+        case source, author, title, description, url, urlToImage, publishedAt, content
+    }
 }
 
 struct Source: Codable {
     let id: String?
     let name: String?
 }
+
+struct Comment {
+    var cd_id: NSManagedObjectID?
+    
+    let date: Date
+    let comment: String
+}
+
